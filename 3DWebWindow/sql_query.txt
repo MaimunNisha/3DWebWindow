@@ -1,0 +1,31 @@
+CREATE DATABASE FullCurdOpration;
+
+USE FullCurdOpration;
+
+
+CREATE TABLE CategoryMst (
+    CategoryId INT PRIMARY KEY IDENTITY(1,1),
+    ItemCategory NVARCHAR(100) NOT NULL,
+    Prefix NVARCHAR(20) NULL,
+    EntryBy NVARCHAR(50) NULL,
+    EntryDate DATETIME NULL DEFAULT GETDATE(),
+    UpdatedBy NVARCHAR(50) NULL,
+    UpdatedDate DATETIME NULL
+);
+
+
+CREATE TABLE ItemMst (
+    ItemId INT PRIMARY KEY IDENTITY(1,1),
+    CategoryId INT NOT NULL,
+    ItemDescription NVARCHAR(200) NOT NULL,
+    Stock DECIMAL(18,2) NOT NULL,
+    StockDate DATETIME NULL,
+    Remarks NVARCHAR(500) NULL,
+    EntryBy NVARCHAR(50) NULL,
+    EntryDate DATETIME NULL DEFAULT GETDATE(),
+    UpdatedBy NVARCHAR(50) NULL,
+    UpdatedDate DATETIME NULL,
+
+    CONSTRAINT FK_Item_Category 
+    FOREIGN KEY (CategoryId) REFERENCES CategoryMst(CategoryId)
+);

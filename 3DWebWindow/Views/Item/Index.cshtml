@@ -1,0 +1,256 @@
+﻿@model _3DWebWindow.Models.ItemListModel
+@{
+    ViewData["Title"] = "Item Master";
+}
+
+<div class="row">
+    <!-- LEFT SIDE: FORM -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0">Item Master</h5>
+            </div>
+            <div class="card-body p-4">
+
+                <!-- Add Form -->
+                <form asp-action="Add" method="post" id="addForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Item Category <span class="text-danger">*</span></label>
+                        <select class="form-select" name="CategoryId" id="CategoryId" required>
+                            <option value="">-- Select Category --</option>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                <option value="@cat.CategoryId">@cat.ItemCategory</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Item Description <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="ItemDescription" id="ItemDescription"
+                               placeholder="Enter Item Description" required maxlength="200" />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Stock <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" class="form-control" name="Stock" id="Stock"
+                                       placeholder="0.00" required min="0" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Stock Date</label>
+                                <input type="date" class="form-control" name="StockDate" id="StockDate" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Remarks</label>
+                        <textarea class="form-control" name="Remarks" id="Remarks" rows="3"
+                                  placeholder="Additional remarks..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-5">
+                            <i class="fa fa-save"></i> Save Item
+                        </button>
+                        <button type="button" class="btn btn-secondary px-4" onclick="resetForm()">Clear</button>
+                    </div>
+                </form>
+
+                <!-- Edit Form (Hidden) -->
+                <form asp-action="Edit" method="post" id="editForm" style="display:none;">
+                    <input type="hidden" name="ItemId" id="editItemId" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Item Category <span class="text-danger">*</span></label>
+                        <select class="form-select" name="CategoryId" id="editCategoryId" required>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                <option value="@cat.CategoryId">@cat.ItemCategory</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Item Description <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="ItemDescription" id="editItemDescription" required />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Stock <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" class="form-control" name="Stock" id="editStock" required />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Stock Date</label>
+                                <input type="date" class="form-control" name="StockDate" id="editStockDate" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Remarks</label>
+                        <textarea class="form-control" name="Remarks" id="editRemarks" rows="3"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success px-5">Update Item</button>
+                        <button type="button" class="btn btn-secondary px-4" onclick="cancelEdit()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE: RECORDS GRID -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0">Item Records</h5>
+                <div class="input-group w-50">
+                    <span class="input-group-text"><i class="fa fa-search"></i></span>
+                    <input type="text" id="searchBox" class="form-control" placeholder="Search..." onkeyup="filterTable()">
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0" id="itemTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Category</th>
+                            <th>Item Description</th>
+                            <th class="text-end">Stock</th>
+                            <th>Stock Date</th>
+                            <th>Remarks</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td><strong>@item.CategoryName</strong></td>
+                                <td>@item.ItemDescription</td>
+                                <td class="text-end fw-bold">@item.Stock</td>
+                                <td>@(item.StockDate?.ToString("dd-MMM-yyyy") ?? "-")</td>
+                                <td>@item.Remarks</td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-outline-primary me-1"
+                                            onclick="startEdit(@item.ItemId, @item.CategoryId, '@Html.Raw(item.ItemDescription)', @item.Stock, '@(item.StockDate?.ToString("yyyy-MM-dd") ?? "")', '@Html.Raw(item.Remarks ?? "")')">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            onclick="deleteItem(@item.ItemId)">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="d-flex justify-content-between align-items-center p-3">
+
+                    <span>Page @Model.CurrentPage of @Model.TotalPages</span>
+
+                    <div>
+                        <!-- Prev -->
+                        @if (Model.CurrentPage > 1)
+                        {
+                            <a class="btn btn-sm btn-outline-primary"
+                               href="?page=@(Model.CurrentPage - 1)&search=@Model.Search">
+                                Prev
+                            </a>
+                        }
+
+                        <!-- Numbers -->
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <a class="btn btn-sm @(i == Model.CurrentPage ? "btn-primary" : "btn-outline-primary")"
+                               href="?page=@i&search=@Model.Search">
+                                @i
+                            </a>
+                        }
+
+                        <!-- Next -->
+                        @if (Model.CurrentPage < Model.TotalPages)
+                        {
+                            <a class="btn btn-sm btn-outline-primary"
+                               href="?page=@(Model.CurrentPage + 1)&search=@Model.Search">
+                                Next
+                            </a>
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function resetForm() {
+            document.getElementById("addForm").reset();
+            document.getElementById("editForm").style.display = "none";
+            document.getElementById("addForm").style.display = "block";
+        }
+
+        function startEdit(id, catId, desc, stock, stockDate, remarks) {
+            document.getElementById("addForm").style.display = "none";
+            document.getElementById("editForm").style.display = "block";
+
+            document.getElementById("editItemId").value = id;
+            document.getElementById("editCategoryId").value = catId;
+            document.getElementById("editItemDescription").value = desc;
+            document.getElementById("editStock").value = stock;
+            document.getElementById("editStockDate").value = stockDate;
+            document.getElementById("editRemarks").value = remarks || "";
+        }
+
+        function cancelEdit() {
+            document.getElementById("editForm").style.display = "none";
+            document.getElementById("addForm").style.display = "block";
+            resetForm();
+        }
+
+        function deleteItem(id) {
+            if (confirm("Are you sure you want to delete this item?")) {
+                window.location.href = `/Item/Delete/${id}`;
+            }
+        }
+
+        function filterTable() {
+            let input = document.getElementById("searchBox").value.toUpperCase();
+            let table = document.getElementById("itemTable");
+            let tr = table.getElementsByTagName("tr");
+
+            for (let i = 1; i < tr.length; i++) {
+                let row = tr[i];
+                let descCell = row.cells[1];
+                if (descCell) {
+                    let txt = descCell.textContent || descCell.innerText;
+                    row.style.display = txt.toUpperCase().indexOf(input) > -1 ? "" : "none";
+                }
+            }
+        }
+
+        // Show Toast Messages (from _Layout.cshtml)
+        window.onload = function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>showToast('@TempData["Success"]', 'success');</text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                    <text>showToast('@TempData["Error"]', 'error');</text>
+            }
+        }
+    </script>
+}
