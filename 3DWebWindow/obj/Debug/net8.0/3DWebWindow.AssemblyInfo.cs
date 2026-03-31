@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("3DWebWindow")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8fd5c9242e75b3751a2e15e623c8a23d90d21bc7")]
 [assembly: System.Reflection.AssemblyProductAttribute("3DWebWindow")]
 [assembly: System.Reflection.AssemblyTitleAttribute("3DWebWindow")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

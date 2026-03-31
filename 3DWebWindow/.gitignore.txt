@@ -1,6 +1,28 @@
+# Visual Studio
 .vs/
-bin/
-obj/
 *.suo
 *.user
+*.userosscache
+*.sln.docstates
+
+# Build folders
+bin/
+obj/
+
+# VS cache/index
 *.vsidx
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# NuGet
+packages/
+*.nupkg
+
+# Rider / VSCode (optional)
+.idea/
+.vscode/

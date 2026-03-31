@@ -133,6 +133,38 @@
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     @RenderSection("Scripts", false)
+    <!-- Global Toast Function -->
+    <script>
+        window.showToast = function(message, type = 'success') {
+            const bgColor = type === 'error' ? '#dc3545' : '#198754';
 
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 25px;
+                right: 25px;
+                background: ${bgColor};
+                color: white;
+                padding: 14px 22px;
+                border-radius: 8px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+                z-index: 99999;
+                font-weight: 500;
+                max-width: 380px;
+                opacity: 0;
+                transition: opacity 0.3s;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            // Fade in
+            setTimeout(() => toast.style.opacity = '1', 10);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        };
+    </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-﻿@model dynamic
+﻿@* @model dynamic
 @{
     ViewData["Title"] = "Login";
 }
@@ -29,4 +29,46 @@
             </div>
         </div>
     </div>
-</div>
+</div> *@
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — 3DWebWindow</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-4">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h3>Login</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="errorAlert" class="alert alert-danger d-none"></div>
+                        <div>
+                            <div class="mb-3">
+                                <label class="form-label">Username</label>
+                                <input id="username" class="form-control" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password</label>
+                                <input id="password" type="password" class="form-control" required />
+                            </div>
+                            <button id="loginBtn" class="btn btn-primary w-100">Login</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/js/auth.js"></script>
+</body>
+</html>
