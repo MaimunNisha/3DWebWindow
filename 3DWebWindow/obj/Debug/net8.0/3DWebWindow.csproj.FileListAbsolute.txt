@@ -74,3 +74,4 @@ D:\owt\visual studio\3DWebWindow\3DWebWindow\obj\Debug\net8.0\refint\3DWebWindow
 D:\owt\visual studio\3DWebWindow\3DWebWindow\obj\Debug\net8.0\3DWebWindow.pdb
 D:\owt\visual studio\3DWebWindow\3DWebWindow\obj\Debug\net8.0\3DWebWindow.genruntimeconfig.cache
 D:\owt\visual studio\3DWebWindow\3DWebWindow\obj\Debug\net8.0\ref\3DWebWindow.dll
+D:\owt\visual studio\3DWebWindow\3DWebWindow\obj\Debug\net8.0\3DWebWindow.sourcelink.json

@@ -1,0 +1,147 @@
+USE FullCurdOpration;
+GO
+
+-- ================================================
+-- ItemCategoryMst Stored Procedures
+-- ================================================
+
+CREATE OR ALTER PROCEDURE sp_GetAllCategories
+    @Search NVARCHAR(100) = ''
+AS
+BEGIN
+    SELECT CategoryId, ItemCategory, Prefix, EntryBy, EntryDate, UpdatedBy, UpdatedDate
+    FROM ItemCategoryMst
+    WHERE (@Search = '' OR ItemCategory LIKE '%' + @Search + '%')
+    ORDER BY ItemCategory;
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_AddCategory
+    @ItemCategory NVARCHAR(100),
+    @Prefix       NVARCHAR(20),
+    @EntryBy      NVARCHAR(50)
+AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM ItemCategoryMst WHERE ItemCategory = @ItemCategory)
+    BEGIN
+        RAISERROR('Category already exists', 16, 1);
+        RETURN;
+    END
+    INSERT INTO ItemCategoryMst (ItemCategory, Prefix, EntryBy, EntryDate)
+    VALUES (@ItemCategory, @Prefix, @EntryBy, GETDATE());
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS NewId;
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_UpdateCategory
+    @CategoryId   INT,
+    @ItemCategory NVARCHAR(100),
+    @Prefix       NVARCHAR(20),
+    @UpdatedBy    NVARCHAR(50)
+AS
+BEGIN
+    UPDATE ItemCategoryMst
+    SET ItemCategory = @ItemCategory,
+        Prefix       = @Prefix,
+        UpdatedBy    = @UpdatedBy,
+        UpdatedDate  = GETDATE()
+    WHERE CategoryId = @CategoryId;
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_DeleteCategory
+    @CategoryId INT
+AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM ItemMst WHERE CategoryId = @CategoryId)
+    BEGIN
+        RAISERROR('Cannot delete: Items exist under this category', 16, 1);
+        RETURN;
+    END
+    DELETE FROM ItemCategoryMst WHERE CategoryId = @CategoryId;
+END
+GO
+
+-- ================================================
+-- ItemMst Stored Procedures
+-- ================================================
+
+CREATE OR ALTER PROCEDURE sp_GetAllItems
+    @Search   NVARCHAR(200) = '',
+    @Page     INT = 1,
+    @PageSize INT = 5
+AS
+BEGIN
+    DECLARE @Offset INT = (@Page - 1) * @PageSize;
+
+    SELECT i.ItemId, i.CategoryId, c.ItemCategory AS CategoryName,
+           i.ItemDescription, i.Stock, i.StockDate, i.Remarks,
+           i.EntryBy, i.EntryDate, i.UpdatedBy, i.UpdatedDate
+    FROM ItemMst i
+    INNER JOIN ItemCategoryMst c ON i.CategoryId = c.CategoryId
+    WHERE (@Search = '' OR i.ItemDescription LIKE '%' + @Search + '%'
+                        OR c.ItemCategory    LIKE '%' + @Search + '%')
+    ORDER BY i.ItemId DESC
+    OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;
+
+    SELECT COUNT(*) AS TotalCount
+    FROM ItemMst i
+    INNER JOIN ItemCategoryMst c ON i.CategoryId = c.CategoryId
+    WHERE (@Search = '' OR i.ItemDescription LIKE '%' + @Search + '%'
+                        OR c.ItemCategory    LIKE '%' + @Search + '%');
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_AddItem
+    @CategoryId      INT,
+    @ItemDescription NVARCHAR(200),
+    @Stock           DECIMAL(18,2),
+    @StockDate       DATETIME = NULL,
+    @Remarks         NVARCHAR(500) = NULL,
+    @EntryBy         NVARCHAR(50)
+AS
+BEGIN
+    INSERT INTO ItemMst (CategoryId, ItemDescription, Stock, StockDate, Remarks, EntryBy, EntryDate)
+    VALUES (@CategoryId, @ItemDescription, @Stock, @StockDate, @Remarks, @EntryBy, GETDATE());
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS NewId;
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_UpdateItem
+    @ItemId          INT,
+    @CategoryId      INT,
+    @ItemDescription NVARCHAR(200),
+    @Stock           DECIMAL(18,2),
+    @StockDate       DATETIME = NULL,
+    @Remarks         NVARCHAR(500) = NULL,
+    @UpdatedBy       NVARCHAR(50)
+AS
+BEGIN
+    UPDATE ItemMst
+    SET CategoryId      = @CategoryId,
+        ItemDescription = @ItemDescription,
+        Stock           = @Stock,
+        StockDate       = @StockDate,
+        Remarks         = @Remarks,
+        UpdatedBy       = @UpdatedBy,
+        UpdatedDate     = GETDATE()
+    WHERE ItemId = @ItemId;
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_DeleteItem
+    @ItemId INT
+AS
+BEGIN
+    DELETE FROM ItemMst WHERE ItemId = @ItemId;
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_GetCategoriesDropdown
+AS
+BEGIN
+    SELECT CategoryId, ItemCategory
+    FROM ItemCategoryMst
+    ORDER BY ItemCategory;
+END
+GO

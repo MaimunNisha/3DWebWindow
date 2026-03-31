@@ -35,7 +35,7 @@ app.UseRouting();
 // Important: Use Session before Authorization
 app.UseSession();
 app.UseAuthorization();
-
+app.MapControllers();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Auth}/{action=Login}/{id?}");
